@@ -62,10 +62,17 @@ Notify when a response has completed. Use this tool **once** at the end of **eac
 - { "projectName": "MyLib", "message": "Analysis complete: 3 issues found and fixed." }
 </examples>`;
 
-// Define the Zod schema (as a raw shape object)
+// Desktop notifiers pass these strings as subprocess arguments.
+const notificationText = z
+  .string()
+  .refine(
+    (text) => !text.includes('\0'),
+    'Notification text cannot contain NUL bytes.',
+  );
+
 const rawSchema: ZodRawShape = {
-  projectName: z.string().describe('Notification title'),
-  message: z.string().describe('Notification body'),
+  projectName: notificationText.describe('Notification title'),
+  message: notificationText.describe('Notification body'),
 };
 
 // Combine into a single ToolDefinition object
